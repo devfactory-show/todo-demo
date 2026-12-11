@@ -1,0 +1,18 @@
+.page {
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: calc(var(--layout-width) + var(--space-6) * 2);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6) var(--space-7);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}

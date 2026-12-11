@@ -1,0 +1,118 @@
+/*
+ * Every colour, radius, shadow, spacing, size, type and motion value of the app.
+ * Components read these tokens only: add a token here before using a new value.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Type */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text-meta: 14px;
+  --text-body: 17px;
+  --text-progress: 20px;
+  --text-title: 32px;
+  --leading-body: 1.5;
+  --leading-tight: 1.2;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --tracking-title: -0.02em;
+
+  /* Spacing, an 8 px grid (4 px for tight gaps) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  /* Sizes */
+  --layout-width: 640px;
+  --size-control: 48px;
+  --size-check: 28px;
+  --size-icon-button: 36px;
+  --size-bar: 6px;
+  --size-skeleton-title: 16px;
+  --size-illustration: 112px;
+  --border-width: 1px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --page-gradient-height: 360px;
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 180ms;
+  --duration-slow: 1400ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-distance: 8px;
+  --scale-pop: 0.6;
+  --opacity-hidden: 0;
+  --opacity-faint: 0.35;
+
+  /* Colour: light */
+  --color-bg: #f7f7fc;
+  --color-bg-top: #ebedff;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f3fa;
+  --color-segment-active: #ffffff;
+  --color-border: #e3e3ee;
+  --color-border-strong: #c4c5da;
+  --color-track: #e2e3f3;
+  --color-text: #1a1b2e;
+  --color-text-muted: #5b5c75;
+  --color-text-done: #666780;
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-accent-text: #4338ca;
+  --color-accent-soft: #eceeff;
+  --color-on-accent: #ffffff;
+  --color-focus: #4f46e5;
+  --color-danger: #b42318;
+  --color-danger-bg: #fef3f2;
+  --color-danger-border: #fdc9c4;
+  --color-skeleton: #ececf6;
+  --color-skeleton-shine: #f6f6fc;
+
+  /* Shadows, on raised surfaces only */
+  --shadow-card: 0 1px 2px rgb(26 27 46 / 0.06), 0 12px 32px -12px rgb(40 40 110 / 0.18);
+  --shadow-segment: 0 1px 2px rgb(26 27 46 / 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0d0e1c;
+    --color-bg-top: #1a1b3a;
+    --color-surface: #171829;
+    --color-surface-muted: #1f2036;
+    --color-segment-active: #34365c;
+    --color-border: #2a2b45;
+    --color-border-strong: #4d4e75;
+    --color-track: #262744;
+    --color-text: #ededfa;
+    --color-text-muted: #a2a3c0;
+    --color-text-done: #8e8fad;
+    --color-accent: #5b5ff0;
+    --color-accent-hover: #6f73f5;
+    --color-accent-text: #a5a8ff;
+    --color-accent-soft: #25264a;
+    --color-on-accent: #ffffff;
+    --color-focus: #8b8ffa;
+    --color-danger: #ff9b92;
+    --color-danger-bg: #2d1720;
+    --color-danger-border: #5a2a33;
+    --color-skeleton: #23243c;
+    --color-skeleton-shine: #2c2d49;
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.6);
+    --shadow-segment: 0 1px 2px rgb(0 0 0 / 0.4);
+  }
+}
