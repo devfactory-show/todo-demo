@@ -42,12 +42,6 @@
   transition: background-color var(--duration-fast) var(--ease-out);
 }
 
-.button:hover:not(:disabled) {
+.button:hover {
   background: var(--color-accent-hover);
-}
-
-.button:disabled {
-  background: var(--color-surface-muted);
-  color: var(--color-text-muted);
-  cursor: not-allowed;
 }

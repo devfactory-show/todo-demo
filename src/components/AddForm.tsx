@@ -7,14 +7,15 @@ type Props = { onAdd: (title: string) => void };
 export default function AddForm({ onAdd }: Props) {
   const [title, setTitle] = useState('');
   const input = useRef<HTMLInputElement>(null);
+  // The button stays accent-coloured at rest; an empty submit just returns to the field.
   const canAdd = title.trim().length > 0;
 
   function submit(event: FormEvent) {
     event.preventDefault();
+    input.current?.focus();
     if (!canAdd) return;
     onAdd(title);
     setTitle('');
-    input.current?.focus();
   }
 
   return (
@@ -32,7 +33,7 @@ export default function AddForm({ onAdd }: Props) {
         value={title}
         onChange={(event) => setTitle(event.target.value)}
       />
-      <button className={styles.button} data-testid="add-button" type="submit" disabled={!canAdd}>
+      <button className={styles.button} data-testid="add-button" type="submit">
         <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
         Add
       </button>

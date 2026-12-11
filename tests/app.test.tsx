@@ -46,15 +46,25 @@ describe('adding', () => {
     await waitFor(() => expect(api.todos.map((t) => t.title)).toEqual(['Buy oat milk']));
   });
 
-  it('adds with the Add button and ignores an empty field', async () => {
-    const { user } = await renderApp();
-    expect(byId('add-button')).toBeDisabled();
-    await user.type(byId('add-input'), '   ');
-    expect(byId('add-button')).toBeDisabled();
+  it('keeps the Add button enabled; an empty submit does nothing and keeps focus in the field', async () => {
+    const { user, api } = await renderApp();
+    expect(byId('add-button')).toBeEnabled();
 
+    await user.click(byId('add-button'));
+    expect(byId('add-input')).toHaveFocus();
+    await user.type(byId('add-input'), '   {Enter}');
+    expect(byId('add-input')).toHaveFocus();
+
+    expect(rows()).toHaveLength(0);
+    expect(api.calls.filter((c) => c.startsWith('POST'))).toHaveLength(0);
+  });
+
+  it('adds with the Add button', async () => {
+    const { user } = await renderApp();
     await user.type(byId('add-input'), 'Call Sam');
     await user.click(byId('add-button'));
     expect(await screen.findByText('Call Sam')).toBeInTheDocument();
+    expect(byId('add-input')).toHaveFocus();
   });
 
   it('shows the banner and removes the task when the API refuses it', async () => {
@@ -157,6 +167,13 @@ describe('deleting and clearing', () => {
 });
 
 describe('inline edit', () => {
+  it('has no native tooltip, and describes the edit gesture for assistive tech', async () => {
+    await renderApp([{ title: 'Water the plants' }]);
+    const title = byId('task-title');
+    expect(title).not.toHaveAttribute('title');
+    expect(title).toHaveAccessibleDescription(/double-click or press enter to edit/i);
+  });
+
   it('saves with Enter', async () => {
     const { user, api } = await renderApp([{ title: 'Water the plants' }]);
     await user.dblClick(byId('task-title'));

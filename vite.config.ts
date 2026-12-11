@@ -18,8 +18,9 @@ function todoApi(): Plugin {
 
 export default defineConfig({
   plugins: [react(), todoApi()],
-  server: { host: true, port: 5173, strictPort: true },
-  preview: { host: true, port: 5173, strictPort: true },
+  // allowedHosts: a preview reached by host name must not answer 403.
+  server: { host: true, port: 5173, strictPort: true, allowedHosts: true },
+  preview: { host: true, port: 5173, strictPort: true, allowedHosts: true },
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],

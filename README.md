@@ -6,7 +6,7 @@ Built with Vite, React and TypeScript. The API is a small in-memory Node handler
 
 ## Run it
 
-Needs Node 22 or later.
+Needs Node 22.12 or later.
 
 ```sh
 npm install

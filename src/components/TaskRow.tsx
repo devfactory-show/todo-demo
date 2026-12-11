@@ -1,5 +1,5 @@
 import { Check, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { TodoItem } from '../useTodos';
 import styles from './TaskRow.module.css';
 
@@ -11,6 +11,7 @@ type Props = {
 };
 
 export default function TaskRow({ item, onToggle, onRename, onRemove }: Props) {
+  const hintId = useId();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(item.title);
   const title = useRef<HTMLButtonElement>(null);
@@ -104,13 +105,16 @@ export default function TaskRow({ item, onToggle, onRename, onRemove }: Props) {
             type="button"
             className={`${styles.title} ${item.done ? styles.done : ''}`}
             data-testid="task-title"
-            title="Double-click or press Enter to edit"
+            aria-describedby={hintId}
             onDoubleClick={startEditing}
             onKeyDown={onTitleKeyDown}
           >
             {item.title}
           </button>
         )}
+        <span id={hintId} className={styles.hint}>
+          Double-click or press Enter to edit
+        </span>
 
         <button
           type="button"
