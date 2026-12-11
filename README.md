@@ -24,3 +24,7 @@ For a production build: `npm run build`, then `npm start` serves `dist/` and the
 | `POST /api/todos` `{ "title": "…" }` | the new task, `201` |
 | `PATCH /api/todos/:id` `{ "done": true }` and/or `{ "title": "…" }` | the changed task |
 | `DELETE /api/todos/:id` | `204` |
+
+## Contributing
+
+Changes arrive as pull requests on their own branch, and the team reviews each one before it is merged.
