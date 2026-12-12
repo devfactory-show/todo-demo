@@ -1,6 +1,6 @@
 import { Check, Trash2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { formatDue, isOverdue, todayKey } from '../dates';
+import { formatCreated, formatDue, isOverdue, todayKey } from '../dates';
 import type { TodoItem } from '../useTodos';
 import styles from './TaskRow.module.css';
 
@@ -90,32 +90,39 @@ export default function TaskRow({ item, onToggle, onRename, onSetDueDate, onRemo
           </span>
         </label>
 
-        {editing ? (
-          <input
-            ref={editor}
-            className={styles.editor}
-            data-testid="task-edit-input"
-            type="text"
-            aria-label="Edit task"
-            maxLength={200}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={onEditorKeyDown}
-            onBlur={() => finish(true)}
-          />
-        ) : (
-          <button
-            ref={title}
-            type="button"
-            className={`${styles.title} ${item.done ? styles.done : ''}`}
-            data-testid="task-title"
-            aria-describedby={hintId}
-            onDoubleClick={startEditing}
-            onKeyDown={onTitleKeyDown}
-          >
-            {item.title}
-          </button>
-        )}
+        <div className={styles.body}>
+          {editing ? (
+            <input
+              ref={editor}
+              className={styles.editor}
+              data-testid="task-edit-input"
+              type="text"
+              aria-label="Edit task"
+              maxLength={200}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={onEditorKeyDown}
+              onBlur={() => finish(true)}
+            />
+          ) : (
+            <button
+              ref={title}
+              type="button"
+              className={`${styles.title} ${item.done ? styles.done : ''}`}
+              data-testid="task-title"
+              aria-describedby={hintId}
+              onDoubleClick={startEditing}
+              onKeyDown={onTitleKeyDown}
+            >
+              {item.title}
+            </button>
+          )}
+          {item.createdAt && (
+            <span className={styles.created} data-testid="task-created">
+              Created {formatCreated(item.createdAt)}
+            </span>
+          )}
+        </div>
         <span id={hintId} className={styles.hint}>
           Double-click or press Enter to edit
         </span>
