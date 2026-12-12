@@ -37,6 +37,7 @@
 
   /* Sizes */
   --layout-width: 640px;
+  --size-dialog: 400px;
   --size-control: 48px;
   --size-date-input: 168px;
   --size-date-row: 140px;
@@ -87,6 +88,8 @@
   /* Shadows, on raised surfaces only */
   --shadow-card: 0 1px 2px rgb(26 27 46 / 0.06), 0 12px 32px -12px rgb(40 40 110 / 0.18);
   --shadow-segment: 0 1px 2px rgb(26 27 46 / 0.1);
+  --color-scrim: rgb(26 27 46 / 0.4);
+  --z-dialog: 10;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -116,5 +119,6 @@
 
     --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.6);
     --shadow-segment: 0 1px 2px rgb(0 0 0 / 0.4);
+    --color-scrim: rgb(0 0 0 / 0.6);
   }
 }

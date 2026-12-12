@@ -173,6 +173,92 @@ describe('deleting and clearing', () => {
   });
 });
 
+describe('clear all', () => {
+  it('shows the button only when there is at least one task', async () => {
+    const { user } = await renderApp();
+    expect(screen.queryByTestId('clear-all')).not.toBeInTheDocument();
+
+    await user.type(byId('add-input'), 'One{Enter}');
+    expect(await screen.findByText('One')).toBeInTheDocument();
+    expect(byId('clear-all')).toHaveTextContent('Clear all');
+  });
+
+  it('shows Clear all beside Clear done', async () => {
+    await renderApp([{ title: 'One', done: true }, { title: 'Two' }]);
+    expect(byId('clear-done')).toBeInTheDocument();
+    expect(byId('clear-all')).toBeInTheDocument();
+  });
+
+  it('opens a dialog with a title, Cancel and Remove all, and focuses Cancel', async () => {
+    const { user, api } = await renderApp([{ title: 'One' }, { title: 'Two' }]);
+    await user.click(byId('clear-all'));
+
+    const dialog = byId('confirm-dialog');
+    expect(dialog).toHaveAttribute('role', 'dialog');
+    expect(within(dialog).getByRole('heading', { name: 'Remove all tasks?' })).toBeInTheDocument();
+    expect(dialog).toHaveAccessibleName('Remove all tasks?');
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    expect(within(dialog).getByRole('button', { name: 'Remove all' })).toBeInTheDocument();
+    expect(api.calls.filter((c) => c.startsWith('DELETE'))).toHaveLength(0);
+  });
+
+  it('removes every task when the user confirms', async () => {
+    const { user, api } = await renderApp([{ title: 'One' }, { title: 'Two', done: true }]);
+    await user.click(byId('clear-all'));
+    await user.click(byId('confirm-remove'));
+
+    await waitFor(() => expect(rows()).toHaveLength(0));
+    expect(screen.queryByTestId('confirm-dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('Nothing to do yet')).toBeInTheDocument();
+    expect(screen.queryByTestId('clear-all')).not.toBeInTheDocument();
+    await waitFor(() => expect(api.todos).toEqual([]));
+  });
+
+  it('moves focus to the add field after Remove all, since the button goes away', async () => {
+    const { user } = await renderApp([{ title: 'One' }]);
+    await user.click(byId('clear-all'));
+    await user.click(byId('confirm-remove'));
+
+    await waitFor(() => expect(rows()).toHaveLength(0));
+    expect(byId('add-input')).toHaveFocus();
+  });
+
+  it('changes nothing when the user cancels, and returns focus to the button', async () => {
+    const { user, api } = await renderApp([{ title: 'One' }, { title: 'Two' }]);
+    await user.click(byId('clear-all'));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByTestId('confirm-dialog')).not.toBeInTheDocument();
+    expect(rows()).toHaveLength(2);
+    expect(byId('clear-all')).toHaveFocus();
+    expect(api.calls.filter((c) => c.startsWith('DELETE'))).toHaveLength(0);
+  });
+
+  it('closes with Escape and returns focus to the button', async () => {
+    const { user, api } = await renderApp([{ title: 'One' }]);
+    await user.click(byId('clear-all'));
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByTestId('confirm-dialog')).not.toBeInTheDocument();
+    expect(byId('clear-all')).toHaveFocus();
+    expect(rows()).toHaveLength(1);
+    expect(api.calls.filter((c) => c.startsWith('DELETE'))).toHaveLength(0);
+  });
+
+  it('keeps Tab inside the dialog', async () => {
+    const { user } = await renderApp([{ title: 'One' }]);
+    await user.click(byId('clear-all'));
+    const dialog = byId('confirm-dialog');
+
+    await user.tab();
+    expect(within(dialog).getByRole('button', { name: 'Remove all' })).toHaveFocus();
+    await user.tab();
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(within(dialog).getByRole('button', { name: 'Remove all' })).toHaveFocus();
+  });
+});
+
 describe('inline edit', () => {
   it('has no native tooltip, and describes the edit gesture for assistive tech', async () => {
     await renderApp([{ title: 'Water the plants' }]);

@@ -1,13 +1,12 @@
 import { Plus } from 'lucide-react';
-import { useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type RefObject } from 'react';
 import styles from './AddForm.module.css';
 
-type Props = { onAdd: (title: string, dueDate: string | null) => void };
+type Props = { onAdd: (title: string, dueDate: string | null) => void; inputRef: RefObject<HTMLInputElement | null> };
 
-export default function AddForm({ onAdd }: Props) {
+export default function AddForm({ onAdd, inputRef: input }: Props) {
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState('');
-  const input = useRef<HTMLInputElement>(null);
   // The button stays accent-coloured at rest; an empty submit just returns to the field.
   const canAdd = title.trim().length > 0;
 
