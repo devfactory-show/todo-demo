@@ -8,6 +8,7 @@ import Footer from './components/Footer';
 import Header from './components/Header';
 import Skeleton from './components/Skeleton';
 import TaskList from './components/TaskList';
+import TasksLeft from './components/TasksLeft';
 import type { Filter } from './types';
 import { useTodos } from './useTodos';
 
@@ -47,6 +48,7 @@ export default function App() {
           <EmptyState kind={counted.length === 0 || filter === 'all' ? 'none' : filter} />
         ) : null}
 
+        {counted.length > 0 && <TasksLeft count={counts.active} />}
         <Footer doneCount={doneCount} onClearDone={clearDone} />
       </section>
     </main>

@@ -112,6 +112,32 @@ describe('progress and toggling', () => {
   });
 });
 
+describe('tasks left', () => {
+  it('counts the tasks that are not done yet', async () => {
+    await renderApp([{ title: 'One' }, { title: 'Two', done: true }, { title: 'Three' }]);
+    expect(byId('tasks-left')).toHaveTextContent(/^2 tasks left$/);
+  });
+
+  it('uses the singular for one task left', async () => {
+    const { user } = await renderApp([{ title: 'One' }, { title: 'Two', done: true }]);
+    expect(byId('tasks-left')).toHaveTextContent(/^1 task left$/);
+
+    await user.click(byId('filter-done'));
+    expect(byId('tasks-left')).toHaveTextContent(/^1 task left$/);
+  });
+
+  it('updates when a task is toggled', async () => {
+    const { user } = await renderApp([{ title: 'One' }, { title: 'Two' }]);
+    await user.click(screen.getAllByTestId('task-checkbox')[0]);
+    expect(byId('tasks-left')).toHaveTextContent(/^1 task left$/);
+  });
+
+  it('is hidden when the list is empty', async () => {
+    await renderApp();
+    expect(screen.queryByTestId('tasks-left')).not.toBeInTheDocument();
+  });
+});
+
 describe('filters', () => {
   const seed = [{ title: 'One' }, { title: 'Two', done: true }, { title: 'Three' }];
 
