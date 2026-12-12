@@ -1,0 +1,7 @@
+{
+  "setup": "npm ci",
+  "test": "npm test",
+  "preview": {
+    "start": "npm run dev"
+  }
+}
