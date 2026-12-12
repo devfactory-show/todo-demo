@@ -87,6 +87,18 @@ describe('todo API', () => {
     expect((await patch('missing', { done: true })).status).toBe(404);
   });
 
+  it('stores the time a task was created', async () => {
+    const before = Date.now();
+    const item = await (await post('Water the plants')).json();
+    const after = Date.now();
+
+    expect(typeof item.createdAt).toBe('string');
+    const created = Date.parse(item.createdAt);
+    expect(created).toBeGreaterThanOrEqual(before);
+    expect(created).toBeLessThanOrEqual(after);
+    expect(await (await patch(item.id, { done: true })).json()).toMatchObject({ createdAt: item.createdAt });
+  });
+
   it('returns a null due date when none is given', async () => {
     const item = await (await post('Water the plants')).json();
     expect(item.dueDate).toBeNull();

@@ -88,6 +88,35 @@ describe('adding', () => {
   });
 });
 
+describe('creation date', () => {
+  it('shows the day a task was created under its title', async () => {
+    const createdAt = new Date(new Date().setHours(9, 30)).toISOString();
+    await renderApp([{ title: 'Buy oat milk', createdAt }]);
+
+    const row = rows()[0];
+    expect(within(row).getByTestId('task-created')).toHaveTextContent(`Created ${formatDue(todayKey())}`);
+    expect(within(row).getByTestId('task-title').nextElementSibling).toBe(within(row).getByTestId('task-created'));
+  });
+
+  it('shows no date for a task saved before the date was stored', async () => {
+    await renderApp([{ title: 'Old task' }]);
+    expect(rows()).toHaveLength(1);
+    expect(screen.queryByTestId('task-created')).not.toBeInTheDocument();
+    expect(screen.queryByText(/created/i)).not.toBeInTheDocument();
+  });
+
+  it('stores the day of a task that is added and shows it', async () => {
+    const { user, api } = await renderApp();
+    await user.type(byId('add-input'), 'Call Sam{Enter}');
+
+    expect(await screen.findByText('Call Sam')).toBeInTheDocument();
+    const [row] = rows();
+    expect(within(row).getByTestId('task-created')).toHaveTextContent(`Created ${formatDue(todayKey())}`);
+    await waitFor(() => expect(api.todos[0].createdAt).toEqual(expect.any(String)));
+    expect(todayKey(new Date(api.todos[0].createdAt as string))).toBe(todayKey());
+  });
+});
+
 describe('progress and toggling', () => {
   const seed = [{ title: 'One' }, { title: 'Two' }, { title: 'Three', done: true }];
 
