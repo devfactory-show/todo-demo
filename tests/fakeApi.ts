@@ -21,6 +21,7 @@ export function installFakeApi(seed: Array<Pick<Todo, 'title'> & Partial<Todo>> 
     id: t.id ?? `id-${++counter}`,
     title: t.title,
     done: t.done ?? false,
+    dueDate: t.dueDate ?? null,
     createdAt: t.createdAt ?? new Date(0).toISOString(),
   });
 
@@ -44,7 +45,7 @@ export function installFakeApi(seed: Array<Pick<Todo, 'title'> & Partial<Todo>> 
 
       if (path === '/api/todos' && method === 'GET') return json(200, api.todos);
       if (path === '/api/todos' && method === 'POST') {
-        const todo = make({ title: body.title });
+        const todo = make({ title: body.title, dueDate: body.dueDate ?? null });
         api.todos.push(todo);
         return json(201, todo);
       }

@@ -57,7 +57,7 @@ export function useTodos() {
   }, []);
 
   const add = useCallback(
-    async (rawTitle: string) => {
+    async (rawTitle: string, dueDate: string | null = null) => {
       const title = rawTitle.trim();
       if (!title) return;
       setNotice(null);
@@ -67,17 +67,18 @@ export function useTodos() {
         key,
         title,
         done: false,
+        dueDate,
         createdAt: new Date().toISOString(),
         pending: true,
         entering: !reducedMotion(),
       };
       setItems((current) => [...current, temporary]);
       try {
-        const created = await api.createTodo(title);
+        const created = await api.createTodo(title, dueDate);
         patch(key, { ...created, pending: false });
       } catch (error) {
         setItems((current) => current.filter((i) => i.key !== key));
-        fail(error, `add “${title}”`, () => void add(title));
+        fail(error, `add “${title}”`, () => void add(title, dueDate));
       }
     },
     [fail, patch],
@@ -117,6 +118,22 @@ export function useTodos() {
     [fail, patch],
   );
 
+  const setDueDate = useCallback(
+    async (key: string, dueDate: string | null) => {
+      const item = itemsRef.current.find((i) => i.key === key);
+      if (!item || item.pending || item.leaving || item.dueDate === dueDate) return;
+      setNotice(null);
+      patch(key, { dueDate });
+      try {
+        await api.updateTodo(item.id, { dueDate });
+      } catch (error) {
+        patch(key, { dueDate: item.dueDate });
+        fail(error, 'save that change', () => void setDueDate(key, dueDate));
+      }
+    },
+    [fail, patch],
+  );
+
   const remove = useCallback(
     async (key: string) => {
       const index = itemsRef.current.findIndex((i) => i.key === key);
@@ -150,7 +167,7 @@ export function useTodos() {
     }
   }, [remove]);
 
-  return { items, status, notice, add, toggle, rename, remove, clearDone };
+  return { items, status, notice, add, toggle, rename, setDueDate, remove, clearDone };
 }
 
 function describe(error: unknown, doing: string) {

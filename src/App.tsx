@@ -12,7 +12,7 @@ import type { Filter } from './types';
 import { useTodos } from './useTodos';
 
 export default function App() {
-  const { items, status, notice, add, toggle, rename, remove, clearDone } = useTodos();
+  const { items, status, notice, add, toggle, rename, setDueDate, remove, clearDone } = useTodos();
   const [filter, setFilter] = useState<Filter>('all');
 
   // A task that is on its way out no longer counts.
@@ -30,7 +30,7 @@ export default function App() {
       <Header total={counted.length} done={doneCount} status={status} />
 
       <section className={styles.card} aria-label="Your tasks">
-        <AddForm onAdd={(title) => void add(title)} />
+        <AddForm onAdd={(title, dueDate) => void add(title, dueDate)} />
         {notice && <ErrorBanner message={notice.message} onRetry={notice.retry} />}
         <Filters value={filter} counts={counts} onChange={setFilter} />
 
@@ -41,6 +41,7 @@ export default function App() {
             items={shown}
             onToggle={(key) => void toggle(key)}
             onRename={(key, title) => void rename(key, title)}
+            onSetDueDate={(key, dueDate) => void setDueDate(key, dueDate)}
             onRemove={(key) => void remove(key)}
           />
         ) : status === 'ready' ? (

@@ -25,10 +25,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const listTodos = () => request<Todo[]>('/api/todos');
 
-export const createTodo = (title: string) =>
-  request<Todo>('/api/todos', { method: 'POST', body: JSON.stringify({ title }) });
+export const createTodo = (title: string, dueDate: string | null = null) =>
+  request<Todo>('/api/todos', { method: 'POST', body: JSON.stringify({ title, dueDate }) });
 
-export const updateTodo = (id: string, changes: Partial<Pick<Todo, 'title' | 'done'>>) =>
+export const updateTodo = (id: string, changes: Partial<Pick<Todo, 'title' | 'done' | 'dueDate'>>) =>
   request<Todo>(`/api/todos/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     body: JSON.stringify(changes),

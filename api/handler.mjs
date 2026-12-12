@@ -39,12 +39,25 @@ function cleanTitle(value) {
   return title.length > 0 && title.length <= MAX_TITLE ? title : null;
 }
 
+const DUE_DATE_ERROR = 'The due date must be a calendar date in the form YYYY-MM-DD.';
+
+/** Returns a YYYY-MM-DD string or null, or undefined when the value is not a calendar date. */
+function cleanDueDate(value) {
+  if (value === null) return null;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  const real = date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  return real ? value : undefined;
+}
+
 /**
  * The to-do API as a Node middleware `(req, res, next)`, with in-memory
  * storage. Dev (Vite) and production (server.mjs) mount the same handler.
  */
 export function createTodoApi() {
-  /** @type {{ id: string, title: string, done: boolean, createdAt: string }[]} */
+  /** @type {{ id: string, title: string, done: boolean, dueDate: string | null, createdAt: string }[]} */
   let todos = [];
 
   return async function todoApi(req, res, next) {
@@ -67,11 +80,20 @@ export function createTodoApi() {
       if (id === undefined) {
         if (method === 'GET') return send(res, 200, todos);
         if (method === 'POST') {
-          const title = cleanTitle((await readJson(req)).title);
+          const body = await readJson(req);
+          const title = cleanTitle(body.title);
           if (title === null) {
             return send(res, 400, { error: `A task needs a title of 1 to ${MAX_TITLE} characters.` });
           }
-          const todo = { id: randomUUID(), title, done: false, createdAt: new Date().toISOString() };
+          const dueDate = 'dueDate' in body ? cleanDueDate(body.dueDate) : null;
+          if (dueDate === undefined) return send(res, 400, { error: DUE_DATE_ERROR });
+          const todo = {
+            id: randomUUID(),
+            title,
+            done: false,
+            dueDate,
+            createdAt: new Date().toISOString(),
+          };
           todos.push(todo);
           return send(res, 201, todo);
         }
@@ -97,6 +119,11 @@ export function createTodoApi() {
             return send(res, 400, { error: `A task needs a title of 1 to ${MAX_TITLE} characters.` });
           }
           next.title = title;
+        }
+        if ('dueDate' in body) {
+          const dueDate = cleanDueDate(body.dueDate);
+          if (dueDate === undefined) return send(res, 400, { error: DUE_DATE_ERROR });
+          next.dueDate = dueDate;
         }
         Object.assign(todo, next);
         return send(res, 200, todo);

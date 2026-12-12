@@ -6,6 +6,7 @@ type Props = {
   items: TodoItem[];
   onToggle: (key: string) => void;
   onRename: (key: string, title: string) => void;
+  onSetDueDate: (key: string, dueDate: string | null) => void;
   onRemove: (key: string) => void;
 };
 

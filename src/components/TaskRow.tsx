@@ -1,5 +1,6 @@
 import { Check, Trash2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { formatDue, isOverdue, todayKey } from '../dates';
 import type { TodoItem } from '../useTodos';
 import styles from './TaskRow.module.css';
 
@@ -7,10 +8,11 @@ type Props = {
   item: TodoItem;
   onToggle: (key: string) => void;
   onRename: (key: string, title: string) => void;
+  onSetDueDate: (key: string, dueDate: string | null) => void;
   onRemove: (key: string) => void;
 };
 
-export default function TaskRow({ item, onToggle, onRename, onRemove }: Props) {
+export default function TaskRow({ item, onToggle, onRename, onSetDueDate, onRemove }: Props) {
   const hintId = useId();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(item.title);
@@ -59,6 +61,8 @@ export default function TaskRow({ item, onToggle, onRename, onRemove }: Props) {
       startEditing();
     }
   }
+
+  const overdue = item.dueDate !== null && !item.done && isOverdue(item.dueDate, todayKey());
 
   const className = [
     styles.row,
@@ -115,6 +119,30 @@ export default function TaskRow({ item, onToggle, onRename, onRemove }: Props) {
         <span id={hintId} className={styles.hint}>
           Double-click or press Enter to edit
         </span>
+
+        {item.dueDate !== null &&
+          (overdue ? (
+            <span className={styles.overdue} data-testid="task-overdue">
+              Overdue: {formatDue(item.dueDate)}
+            </span>
+          ) : (
+            <span
+              className={`${styles.due} ${item.done ? styles.dueDone : ''}`}
+              data-testid="task-due"
+            >
+              Due {formatDue(item.dueDate)}
+            </span>
+          ))}
+
+        <input
+          className={styles.date}
+          data-testid="task-date"
+          type="date"
+          aria-label={`Due date for “${item.title}”`}
+          value={item.dueDate ?? ''}
+          disabled={item.pending || item.leaving}
+          onChange={(event) => onSetDueDate(item.key, event.target.value || null)}
+        />
 
         <button
           type="button"

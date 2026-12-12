@@ -87,6 +87,51 @@ describe('todo API', () => {
     expect((await patch('missing', { done: true })).status).toBe(404);
   });
 
+  it('returns a null due date when none is given', async () => {
+    const item = await (await post('Water the plants')).json();
+    expect(item.dueDate).toBeNull();
+  });
+
+  it('stores a calendar due date on POST and PATCH', async () => {
+    const created = await fetch(`${base}/api/todos`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ title: 'Send the invoice', dueDate: '2026-12-09' }),
+    });
+    expect(created.status).toBe(201);
+    const item = await created.json();
+    expect(item).toMatchObject({ title: 'Send the invoice', dueDate: '2026-12-09' });
+
+    const moved = await patch(item.id, { dueDate: '2027-01-31' });
+    expect(await moved.json()).toMatchObject({ dueDate: '2027-01-31' });
+
+    const cleared = await patch(item.id, { dueDate: null });
+    expect(await cleared.json()).toMatchObject({ dueDate: null });
+    expect((await (await fetch(`${base}/api/todos`)).json())[0].dueDate).toBeNull();
+  });
+
+  it('refuses a due date that is not a calendar date, and changes nothing', async () => {
+    const item = await (await post('Call Sam')).json();
+    const bad = ['2026-02-30', '2026-13-01', '2026-12-9', '2026-12-09T10:00', '2026-12-09Z', '', 20261209, '9 Dec'];
+
+    for (const dueDate of bad) {
+      const created = await fetch(`${base}/api/todos`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ title: 'Never stored', dueDate }),
+      });
+      expect(created.status).toBe(400);
+      expect(await created.json()).toHaveProperty('error');
+
+      const res = await patch(item.id, { title: 'Changed', dueDate });
+      expect(res.status).toBe(400);
+      expect(await res.json()).toHaveProperty('error');
+    }
+
+    const list = await (await fetch(`${base}/api/todos`)).json();
+    expect(list).toEqual([expect.objectContaining({ title: 'Call Sam', dueDate: null })]);
+  });
+
   it('deletes an item', async () => {
     const item = await (await post('Book the train')).json();
     const res = await fetch(`${base}/api/todos/${item.id}`, { method: 'DELETE' });

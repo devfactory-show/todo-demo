@@ -38,6 +38,8 @@
   /* Sizes */
   --layout-width: 640px;
   --size-control: 48px;
+  --size-date-input: 168px;
+  --size-date-row: 140px;
   --size-check: 28px;
   --size-icon-button: 36px;
   --size-bar: 6px;

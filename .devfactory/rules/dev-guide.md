@@ -23,9 +23,9 @@ A to-do list that looks modern and inviting on a 1080p video, starts in seconds 
 ## Layout and components
 
 - **Header:** the app name ("Today"), and a progress line such as "3 of 5 done", with a thin progress bar in the accent colour.
-- **Add field:** a single input with placeholder "Add a task" and an accent "Add" button; Enter adds, the field clears and keeps focus.
+- **Add field:** a single input with placeholder "Add a task", an optional native date control labelled "Due date" beside it, and an accent "Add" button; Enter adds, the field and the date clear and the field keeps focus. A date without a title adds nothing.
 - **Filters:** a segmented control All / Active / Done, with counts.
-- **Task row:** a round checkbox, the title, and a delete button that appears on hover and focus (always visible on touch screens). Double-click or Enter on a focused title edits it inline; Enter saves, Esc cancels. Done tasks show a strikethrough in a muted tone.
+- **Task row:** a round checkbox, the title, a due chip ("Due 14 Dec", the year only outside the current year) or, when open and past due, an "Overdue: 9 Dec" label in the danger colour, a date control that sets or clears the due date, and a delete button that appears on hover and focus (always visible on touch screens). Double-click or Enter on a focused title edits it inline; Enter saves, Esc cancels. Done tasks show a strikethrough in a muted tone and never show as overdue.
 - **Footer:** "Clear done" when at least one task is done.
 
 ## States
@@ -53,6 +53,6 @@ A to-do list that looks modern and inviting on a 1080p video, starts in seconds 
 ## Code conventions
 
 - Components in `src/components/`, one per file, each with its CSS Module beside it. The API in `api/`.
-- Stable `data-testid` attributes on the controls a test or a video uses: `add-input`, `add-button`, `task-row`, `task-checkbox`, `task-title`, `task-delete`, `filter-all`, `filter-active`, `filter-done`, `progress`, `clear-done`.
+- Stable `data-testid` attributes on the controls a test or a video uses: `add-input`, `add-date`, `add-button`, `task-row`, `task-checkbox`, `task-title`, `task-due`, `task-overdue`, `task-date`, `task-delete`, `filter-all`, `filter-active`, `filter-done`, `progress`, `clear-done`.
 - New colours, sizes or shadows go into `tokens.css` first; a literal value in a component module is a bug.
 - Every change keeps `npm test` green and adds or updates a test for the behaviour it changes.
