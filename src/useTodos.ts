@@ -167,7 +167,11 @@ export function useTodos() {
     }
   }, [remove]);
 
-  return { items, status, notice, add, toggle, rename, setDueDate, remove, clearDone };
+  const clearAll = useCallback(() => {
+    for (const item of itemsRef.current) void remove(item.key);
+  }, [remove]);
+
+  return { items, status, notice, add, toggle, rename, setDueDate, remove, clearDone, clearAll };
 }
 
 function describe(error: unknown, doing: string) {
