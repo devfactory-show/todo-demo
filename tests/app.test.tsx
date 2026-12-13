@@ -88,6 +88,41 @@ describe('adding', () => {
   });
 });
 
+describe('tab title', () => {
+  it('is just Today with no tasks', async () => {
+    await renderApp();
+    expect(document.title).toBe('Today');
+  });
+
+  it('shows the number of tasks in brackets', async () => {
+    await renderApp([{ title: 'One' }, { title: 'Two', done: true }, { title: 'Three' }]);
+    expect(document.title).toBe('Today (3)');
+  });
+
+  it('updates when a task is added', async () => {
+    const { user } = await renderApp();
+    await user.type(byId('add-input'), 'Buy oat milk{Enter}');
+    await screen.findByText('Buy oat milk');
+    expect(document.title).toBe('Today (1)');
+  });
+
+  it('updates when a task is deleted', async () => {
+    const { user } = await renderApp([{ title: 'One' }]);
+    await user.click(within(rows()[0]).getByTestId('task-delete'));
+    await waitFor(() => expect(document.title).toBe('Today'));
+  });
+
+  it('updates when the done tasks are cleared', async () => {
+    const { user } = await renderApp([
+      { title: 'One', done: true },
+      { title: 'Two' },
+      { title: 'Three', done: true },
+    ]);
+    await user.click(byId('clear-done'));
+    await waitFor(() => expect(document.title).toBe('Today (1)'));
+  });
+});
+
 describe('progress and toggling', () => {
   const seed = [{ title: 'One' }, { title: 'Two' }, { title: 'Three', done: true }];
 
