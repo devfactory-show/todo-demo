@@ -1,0 +1,35 @@
+name: CI
+
+# Runs only when a pull request gets the label ready-for-ci, then swaps it for ci-passed or ci-failed.
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  test:
+    if: github.event.label.name == 'ready-for-ci'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Swap ready-for-ci for the result
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          OUTCOME: ${{ job.status }}
+        run: |
+          if [ "$OUTCOME" = success ]; then result=ci-passed; other=ci-failed; else result=ci-failed; other=ci-passed; fi
+          gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label "ready-for-ci,$other" --add-label "$result"
