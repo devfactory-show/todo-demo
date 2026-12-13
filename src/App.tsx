@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import styles from './App.module.css';
 import AddForm from './components/AddForm';
 import EmptyState from './components/EmptyState';
@@ -24,6 +24,10 @@ export default function App() {
     done: doneCount,
   };
   const shown = items.filter((i) => filter === 'all' || (filter === 'done' ? i.done : !i.done));
+
+  useEffect(() => {
+    document.title = counted.length > 0 ? `Today (${counted.length})` : 'Today';
+  }, [counted.length]);
 
   return (
     <main className={styles.page}>
