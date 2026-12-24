@@ -27,7 +27,7 @@ describe('empty state', () => {
   it('shows the empty state when there are no tasks', async () => {
     await renderApp();
     expect(screen.getByText('Nothing to do yet')).toBeInTheDocument();
-    expect(screen.getByText('Add your first task above')).toBeInTheDocument();
+    expect(screen.getByText('Add a task to get started')).toBeInTheDocument();
     expect(rows()).toHaveLength(0);
     expect(byId('progress')).toHaveTextContent('No tasks yet');
     expect(screen.queryByTestId('clear-done')).not.toBeInTheDocument();

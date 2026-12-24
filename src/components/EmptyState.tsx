@@ -41,7 +41,7 @@ export default function EmptyState({ kind }: Props) {
         <circle className={styles.spark} cx="23" cy="86" r="3" />
       </svg>
       <p className={styles.heading}>Nothing to do yet</p>
-      <p className={styles.hint}>Add your first task above</p>
+      <p className={styles.hint}>Add a task to get started</p>
     </div>
   );
 }
