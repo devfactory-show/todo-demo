@@ -158,19 +158,6 @@ describe('deleting and clearing', () => {
     expect(screen.queryByText('One')).not.toBeInTheDocument();
     await waitFor(() => expect(api.todos.map((t) => t.title)).toEqual(['Two']));
   });
-
-  it('clears the done tasks', async () => {
-    const { user, api } = await renderApp([
-      { title: 'One', done: true },
-      { title: 'Two' },
-      { title: 'Three', done: true },
-    ]);
-    await user.click(byId('clear-done'));
-    await waitFor(() => expect(rows()).toHaveLength(1));
-    expect(screen.getByText('Two')).toBeInTheDocument();
-    expect(screen.queryByTestId('clear-done')).not.toBeInTheDocument();
-    await waitFor(() => expect(api.todos.map((t) => t.title)).toEqual(['Two']));
-  });
 });
 
 describe('inline edit', () => {

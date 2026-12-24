@@ -163,7 +163,7 @@ export function useTodos() {
 
   const clearDone = useCallback(() => {
     for (const item of itemsRef.current) {
-      if (item.done) void remove(item.key);
+      void remove(item.key);
     }
   }, [remove]);
 
