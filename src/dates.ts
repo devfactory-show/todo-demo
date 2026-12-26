@@ -15,3 +15,7 @@ export function formatDue(dueDate: string, now = new Date()) {
   const short = `${day} ${MONTHS[month - 1]}`;
   return year === now.getFullYear() ? short : `${short} ${year}`;
 }
+
+/** The day a task was created in the user's time zone, in the short form of `formatDue`. */
+export const formatCreated = (createdAt: string, now = new Date()) =>
+  formatDue(todayKey(new Date(createdAt)), now);

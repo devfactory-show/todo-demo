@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDue, isOverdue, todayKey } from '../src/dates';
+import { formatCreated, formatDue, isOverdue, todayKey } from '../src/dates';
 
 describe('dates', () => {
   it('reads today as the local calendar date', () => {
@@ -18,5 +18,11 @@ describe('dates', () => {
     expect(formatDue('2026-12-09', now)).toBe('9 Dec');
     expect(formatDue('2025-12-09', now)).toBe('9 Dec 2025');
     expect(formatDue('2026-09-01', now)).toBe('1 Sep');
+  });
+
+  it('formats the creation day in local time, with the year only when it is not this year', () => {
+    const now = new Date(2026, 11, 12);
+    expect(formatCreated(new Date(2026, 11, 13, 9, 30).toISOString(), now)).toBe('13 Dec');
+    expect(formatCreated(new Date(2025, 11, 9, 23, 59).toISOString(), now)).toBe('9 Dec 2025');
   });
 });
